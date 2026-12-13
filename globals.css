@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   GLOBAL STYLES + DESIGN TOKENS
+   Comments like (#4) point to the 17-rule checklist.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- (#4, #10) ONE HUE ------------------------------------------------
+     Every surface, border and text colour is navy at hue 257.
+     Only lightness (1st number) and saturation (2nd number) change. */
+  --navy-50: oklch(0.97 0.012 257);
+  --navy-100: oklch(0.93 0.022 257);
+  --navy-200: oklch(0.86 0.04 257);
+  --navy-300: oklch(0.77 0.06 257);
+  --navy-400: oklch(0.66 0.09 257);
+  --navy-500: oklch(0.56 0.13 257);
+  --navy-600: oklch(0.47 0.12 257);
+  --navy-700: oklch(0.38 0.06 257);
+  --navy-800: oklch(0.3 0.055 257);
+  --navy-900: oklch(0.23 0.05 257);
+  --navy-950: oklch(0.17 0.04 257);
+
+  /* Flag colours: exact brand values, used as accents only. */
+  --liberia-red: #bf0a30;
+  --liberia-blue: #002868;
+  --liberia-green: #007a4d;
+  --liberia-white: #ffffff;
+  --liberia-red-deep: #a00828; /* hover colour for red buttons */
+
+  /* Lighter flag tints for TEXT on dark. Raw flag red is too dark to read
+     as text on navy, so use these for words and keep raw red for fills. */
+  --liberia-red-light: oklch(0.78 0.14 20);
+  --liberia-green-light: oklch(0.78 0.15 160);
+
+  /* Semantic names (same names as before, so existing code keeps working) */
+  --background: var(--navy-950);
+  --foreground: var(--navy-50);
+  --muted: var(--navy-300);
+  --card: var(--navy-900);
+  --card-raised: var(--navy-800);
+  --border: var(--navy-700);
+  --focus: var(--liberia-white);
+  --selection-bg: var(--navy-200);
+  --selection-fg: var(--navy-950);
+
+  /* ---- (#7) FONTS -------------------------------------------------------
+     The code font has a slashed zero. To get JetBrains Mono, load it with
+     next/font in layout.tsx (variable: "--font-jetbrains-mono"). Until then
+     the fallbacks (SF Mono, Menlo, Consolas, DejaVu) also slash their zeros. */
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-code: var(--font-jetbrains-mono, "JetBrains Mono"), "Fira Code",
+    "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+
+  /* ---- (#6) EASED GRADIENTS ---------------------------------------------
+     8 stops that follow a smooth S-curve, so there is no visible band or
+     hard midpoint. Both fade from solid/strong to fully transparent. */
+  --scrim-down: linear-gradient(
+    to bottom,
+    oklch(0.17 0.04 257 / 1) 0%,
+    oklch(0.17 0.04 257 / 0.945) 14.3%,
+    oklch(0.17 0.04 257 / 0.802) 28.6%,
+    oklch(0.17 0.04 257 / 0.606) 42.9%,
+    oklch(0.17 0.04 257 / 0.394) 57.1%,
+    oklch(0.17 0.04 257 / 0.198) 71.4%,
+    oklch(0.17 0.04 257 / 0.055) 85.7%,
+    oklch(0.17 0.04 257 / 0) 100%
+  );
+  --glow-blue: radial-gradient(
+    ellipse 70% 60% at 50% 0%,
+    oklch(0.56 0.13 257 / 0.45) 0%,
+    oklch(0.56 0.13 257 / 0.425) 14.3%,
+    oklch(0.56 0.13 257 / 0.361) 28.6%,
+    oklch(0.56 0.13 257 / 0.273) 42.9%,
+    oklch(0.56 0.13 257 / 0.177) 57.1%,
+    oklch(0.56 0.13 257 / 0.089) 71.4%,
+    oklch(0.56 0.13 257 / 0.025) 85.7%,
+    oklch(0.56 0.13 257 / 0) 100%
+  );
+}
+
+/* ---- (#10) Tokens become Tailwind classes ---------------------------------
+   e.g. bg-card, text-muted, bg-navy-800, text-liberia-red-light */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-card-raised: var(--card-raised);
+  --color-border: var(--border);
+
+  --color-navy-50: var(--navy-50);
+  --color-navy-100: var(--navy-100);
+  --color-navy-200: var(--navy-200);
+  --color-navy-300: var(--navy-300);
+  --color-navy-400: var(--navy-400);
+  --color-navy-500: var(--navy-500);
+  --color-navy-600: var(--navy-600);
+  --color-navy-700: var(--navy-700);
+  --color-navy-800: var(--navy-800);
+  --color-navy-900: var(--navy-900);
+  --color-navy-950: var(--navy-950);
+
+  --color-liberia-red: var(--liberia-red);
+  --color-liberia-red-deep: var(--liberia-red-deep);
+  --color-liberia-red-light: var(--liberia-red-light);
+  --color-liberia-blue: var(--liberia-blue);
+  --color-liberia-green: var(--liberia-green);
+  --color-liberia-green-light: var(--liberia-green-light);
+
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+}
+
+@theme {
+  /* ---- (#13) NO THIN, SMALL TEXT ----------------------------------------
+     text-xs now equals 14px, and the lightest weights snap to regular (400). */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: calc(1.25 / 0.875);
+  --font-weight-thin: 400;
+  --font-weight-extralight: 400;
+  --font-weight-light: 400;
+
+  /* ---- (#16) TINTED SHADOWS ---------------------------------------------
+     No pure black. Shadows use the hue of the surface they fall on, in two
+     layers (tight + soft). Navy for normal surfaces, red/green for coloured ones. */
+  --shadow-xs: 0 1px 2px oklch(0.08 0.06 257 / 0.5);
+  --shadow-sm: 0 1px 2px oklch(0.08 0.06 257 / 0.5),
+    0 2px 6px oklch(0.08 0.06 257 / 0.35);
+  --shadow-md: 0 2px 4px oklch(0.08 0.06 257 / 0.45),
+    0 8px 20px -4px oklch(0.08 0.06 257 / 0.5);
+  --shadow-lg: 0 4px 8px oklch(0.08 0.06 257 / 0.4),
+    0 16px 36px -8px oklch(0.08 0.06 257 / 0.55);
+  --shadow-xl: 0 8px 16px oklch(0.08 0.06 257 / 0.4),
+    0 28px 60px -12px oklch(0.08 0.06 257 / 0.6);
+  --shadow-flag-red: 0 2px 4px oklch(0.25 0.12 22 / 0.45),
+    0 10px 24px -6px oklch(0.35 0.17 22 / 0.55);
+  --shadow-flag-green: 0 2px 4px oklch(0.22 0.07 160 / 0.45),
+    0 10px 24px -6px oklch(0.32 0.1 160 / 0.55);
+}
+
+/* Gradients as classes: bg-scrim-down, bg-glow-blue */
+@utility bg-scrim-down {
+  background-image: var(--scrim-down);
+}
+@utility bg-glow-blue {
+  background-image: var(--glow-blue);
+}
+
+/* ---- (#1) FEWER ALIGNMENT LINES -------------------------------------------
+   One content column with one left edge. Wrap each section's content in
+   className="page-column" so everything lines up. */
+@utility page-column {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+
+/* ==========================================================================
+   BASE STYLES
+   ========================================================================== */
+@layer base {
+  html {
+    background: var(--background);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* anchor links don't hide under a sticky navbar */
+    overflow-x: clip; /* (#12) nothing scrolls sideways */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: 1rem; /* (#13) body text is 16px, regular weight */
+    font-weight: 400;
+    line-height: 1.6;
+    margin: 0;
+    min-height: 100vh; /* fallback for old browsers */
+    min-height: 100svh; /* (#15) small-viewport height: no jump from mobile toolbars */
+    overflow-x: clip; /* (#12) */
+    overflow-wrap: break-word; /* (#12) long words wrap instead of widening the page */
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance; /* even line lengths in headlines */
+  }
+  p {
+    text-wrap: pretty; /* avoids one-word last lines */
+  }
+
+  /* (#12) Flex/grid children are allowed to shrink, so they can't push the page wide */
+  :where(.flex, .grid) > * {
+    min-width: 0;
+  }
+  img,
+  video,
+  canvas,
+  iframe {
+    max-width: 100%;
+  }
+  pre {
+    max-width: 100%;
+    overflow-x: auto; /* code scrolls inside its own box, never the page */
+  }
+
+  /* (#5) Buttons: one line, comfortable 44px tap target */
+  button,
+  [role="button"],
+  input:is([type="button"], [type="submit"], [type="reset"]) {
+    white-space: nowrap;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* (#7) Slashed zeros in code and in anything using font-mono (scores, IDs) */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-code);
+  }
+  code,
+  kbd,
+  samp,
+  pre,
+  .font-mono {
+    font-variant-numeric: slashed-zero;
+  }
+
+  /* (#9) Highlights stick out: selected text, and <mark> */
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-fg);
+    text-shadow: none;
+  }
+  mark {
+    background: var(--liberia-red);
+    color: var(--liberia-white);
+    padding: 0.05em 0.3em;
+    border-radius: 0.2em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* (#11) Keep the focus ring: thick, high contrast, offset from the element */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* (#13) Placeholder text stays readable */
+  ::placeholder {
+    color: var(--navy-300);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   COMPONENT HELPERS
+   ========================================================================== */
+@layer components {
+  /* (#17) Hang the opening quote mark in the margin so the text edge stays
+     straight. Put this class on a quote and start the text with a real “ mark.
+     Safari/modern browsers use hanging-punctuation; others get a negative indent. */
+  .hang-quote {
+    text-indent: -0.34em;
+  }
+  @supports (hanging-punctuation: first) {
+    .hang-quote {
+      text-indent: 0;
+      hanging-punctuation: first;
+    }
+  }
+
+  /* (#8) Fade overlapping things as ONE group: put opacity on the shared
+     parent, never on each child. Toggle with data-hidden="true". */
+  .fade-group {
+    isolation: isolate;
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fade-group[data-hidden="true"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* (#14) Colour is never the only signal. Right/wrong answers also get a
+     symbol here; write the word too in your JSX ("Correct! +5", "Wrong -5"). */
+  [data-state="correct"] {
+    border-color: var(--liberia-green);
+  }
+  [data-state="wrong"] {
+    border-color: var(--liberia-red);
+  }
+  [data-state="correct"]::before {
+    content: "✓ ";
+    content: "✓ " / "";
+    color: var(--liberia-green-light);
+  }
+  [data-state="wrong"]::before {
+    content: "✕ ";
+    content: "✕ " / "";
+    color: var(--liberia-red-light);
+  }
+}
+
+/* (#3, #8) Smooth animation: only fade/move things (opacity + transform).
+   Turn motion off for people who ask their device for less of it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
